@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UniPortal — Live Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F4F1EC;
+  --surface: #FFFFFF;
+  --surface-alt: #FAF8F5;
+  --border: #E2DDD5;
+  --border-strong: #C8C2B8;
+  --text: #1A1714;
+  --text-secondary: #6B6560;
+  --text-muted: #9C9590;
+  --accent: #C8102E;
+  --accent-hover: #A00D24;
+  --accent-light: rgba(200,16,46,0.08);
+  --accent-medium: rgba(200,16,46,0.15);
+  --green: #16A34A;
+  --green-bg: #DCFCE7;
+  --amber: #D97706;
+  --amber-bg: #FEF3C7;
+  --blue: #2563EB;
+  --blue-bg: #DBEAFE;
+  --violet: #7C3AED;
+  --violet-bg: #EDE9FE;
+  --red-bg: #FEE2E2;
+  --shadow-sm: 0 1px 2px rgba(26,23,20,0.04);
+  --shadow-md: 0 4px 12px rgba(26,23,20,0.06);
+  --shadow-lg: 0 8px 30px rgba(26,23,20,0.08);
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Outfit',sans-serif; background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased; }
+
+/* ═══ LAYOUT ═══ */
+.app { display:grid; grid-template-columns:240px 1fr; min-height:100vh; }
+
+/* ═══ SIDEBAR ═══ */
+.sidebar {
+  background: var(--text);
+  color: #fff;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+.sidebar-header {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+.sidebar-logo {
+  font-family: 'DM Serif Display', serif;
+  font-size: 22px;
+  letter-spacing: -0.3px;
+}
+.sidebar-logo span { color: var(--accent); }
+.sidebar-sub {
+  font-size: 11px;
+  color: rgba(255,255,255,0.35);
+  margin-top: 4px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+.nav { padding: 16px 12px; flex:1; }
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 400;
+  color: rgba(255,255,255,0.55);
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-bottom: 2px;
+  border: none;
+  background: none;
+  width: 100%;
+  text-align: left;
+}
+.nav-item:hover { color: rgba(255,255,255,0.85); background: rgba(255,255,255,0.06); }
+.nav-item.active { color: #fff; background: var(--accent); font-weight: 500; }
+.nav-icon { font-size: 17px; width: 22px; text-align: center; }
+.sidebar-footer {
+  padding: 16px 24px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  font-size: 11px;
+  color: rgba(255,255,255,0.25);
+}
+.sidebar-tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 8px;
+}
+.sidebar-tech span {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  padding: 3px 7px;
+  border-radius: 3px;
+  background: rgba(255,255,255,0.07);
+  color: rgba(255,255,255,0.4);
+}
+
+/* ═══ MAIN ═══ */
+.main { padding: 32px 40px 60px; overflow-y: auto; }
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 28px;
+}
+.page-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: -0.5px;
+}
+.page-desc { color: var(--text-secondary); font-size: 14px; margin-top: 4px; }
+.breadcrumb {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.breadcrumb span { color: var(--text-secondary); }
+
+/* ═══ KPI CARDS ═══ */
+.kpi-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 28px; }
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.25s;
+  cursor: default;
+}
+.kpi:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.kpi-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; font-weight: 500; margin-bottom: 8px; }
+.kpi-value { font-family: 'DM Serif Display',serif; font-size: 36px; color: var(--text); line-height: 1; }
+.kpi-change { font-size: 12px; margin-top: 8px; font-weight: 500; }
+.kpi-change.up { color: var(--green); }
+.kpi-change.down { color: var(--accent); }
+.kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+.kpi-icon { float: right; font-size: 28px; opacity: 0.15; margin-top: -4px; }
+
+/* ═══ CHARTS SECTION ═══ */
+.charts-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-bottom: 28px; }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.card-title { font-size: 15px; font-weight: 600; }
+.card-badge {
+  font-family: 'JetBrains Mono',monospace;
+  font-size: 10px;
+  padding: 4px 10px;
+  border-radius: 4px;
+  background: var(--accent-light);
+  color: var(--accent);
+  font-weight: 500;
+}
+.card-body { padding: 24px; }
+
+/* ═══ BAR CHART (CSS) ═══ */
+.bar-chart { display: flex; flex-direction: column; gap: 14px; }
+.bar-row { display: flex; align-items: center; gap: 12px; }
+.bar-label { width: 130px; font-size: 13px; color: var(--text-secondary); flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-track { flex: 1; height: 28px; background: var(--surface-alt); border-radius: 6px; overflow: hidden; position: relative; border: 1px solid var(--border); }
+.bar-fill {
+  height: 100%;
+  border-radius: 5px;
+  transition: width 1s cubic-bezier(0.22,1,0.36,1);
+  display: flex;
+  align-items: center;
+  padding-left: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #fff;
+}
+.bar-fill.first { background: linear-gradient(90deg,#C8102E,#E8384F); }
+.bar-fill.twoone { background: linear-gradient(90deg,#2563EB,#60A5FA); }
+.bar-fill.twotwo { background: linear-gradient(90deg,#D97706,#F59E0B); }
+.bar-fill.third { background: linear-gradient(90deg,#7C3AED,#A78BFA); }
+.bar-val { font-family:'JetBrains Mono',monospace; font-size: 12px; color: var(--text-muted); width: 40px; text-align: right; flex-shrink: 0; }
+
+/* ═══ DONUT CHART ═══ */
+.donut-wrap { display: flex; align-items: center; justify-content: center; gap: 28px; padding: 12px 0; }
+.donut-svg { width: 160px; height: 160px; }
+.donut-legend { display: flex; flex-direction: column; gap: 10px; }
+.legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.legend-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.legend-val { font-family:'JetBrains Mono',monospace; font-size: 12px; color: var(--text-muted); margin-left: auto; padding-left: 12px; }
+
+/* ═══ DATA TABLE ═══ */
+.table-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  flex: 1;
+  max-width: 340px;
+  transition: border-color 0.2s;
+}
+.search-box:focus-within { border-color: var(--accent); }
+.search-box input {
+  border: none;
+  background: none;
+  font-family: 'Outfit',sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  outline: none;
+  width: 100%;
+}
+.search-box input::placeholder { color: var(--text-muted); }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: var(--radius-sm);
+  font-family: 'Outfit',sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  border: 1px solid transparent;
+}
+.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-ghost { background: none; color: var(--text-secondary); border-color: var(--border); }
+.btn-ghost:hover { background: var(--surface-alt); color: var(--text); }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  padding: 11px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--text-muted);
+  text-align: left;
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+thead th:hover { color: var(--text); }
+tbody td {
+  padding: 13px 16px;
+  font-size: 13.5px;
+  border-bottom: 1px solid #f0ede8;
+  vertical-align: middle;
+}
+tbody tr { transition: background 0.1s; }
+tbody tr:hover { background: var(--surface-alt); }
+.mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-secondary); }
+.name-cell { font-weight: 500; }
+
+/* Status badges */
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+.badge-active { background: var(--green-bg); color: var(--green); }
+.badge-suspended { background: var(--amber-bg); color: var(--amber); }
+.badge-graduated { background: var(--blue-bg); color: var(--blue); }
+.badge-withdrawn { background: var(--red-bg); color: var(--accent); }
+
+/* Action buttons in table */
+.actions { display: flex; gap: 4px; }
+.action-btn {
+  width: 30px; height: 30px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  font-size: 13px;
+  transition: all 0.15s;
+}
+.action-btn:hover { background: var(--accent-light); border-color: var(--accent); }
+.action-btn.danger:hover { background: #FEE2E2; border-color: #DC2626; }
+
+/* Pagination */
+.table-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 24px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text-muted);
+}
+.pagination { display: flex; gap: 4px; }
+.page-btn {
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  font-size: 13px;
+  cursor: pointer;
+  font-family: 'Outfit',sans-serif;
+  transition: all 0.15s;
+}
+.page-btn:hover { border-color: var(--accent); color: var(--accent); }
+.page-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* ═══ STUDENT DETAIL MODAL ═══ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(26,23,20,0.45);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--surface);
+  border-radius: 14px;
+  width: 580px;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(20px) scale(0.97);
+  transition: transform 0.3s cubic-bezier(0.22,1,0.36,1);
+}
+.modal-overlay.open .modal { transform: translateY(0) scale(1); }
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 22px 28px;
+  border-bottom: 1px solid var(--border);
+}
+.modal-header h2 { font-family:'DM Serif Display',serif; font-size: 22px; font-weight: 400; }
+.modal-close {
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: none;
+  font-size: 18px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.modal-close:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+.modal-body { padding: 28px; }
+.detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.detail-field label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-muted); font-weight: 500; margin-bottom: 4px; }
+.detail-field .value { font-size: 15px; font-weight: 500; }
+.detail-field .value.mono { font-family:'JetBrains Mono',monospace; font-size: 14px; }
+.detail-section { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); }
+.detail-section h3 { font-size: 14px; font-weight: 600; margin-bottom: 14px; }
+.enrolment-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: var(--surface-alt);
+  border-radius: var(--radius-sm);
+  margin-bottom: 6px;
+  font-size: 13px;
+}
+.enrolment-row .course-code { font-family:'JetBrains Mono',monospace; font-size: 12px; color: var(--accent); font-weight: 500; }
+.grade-pill {
+  font-family:'JetBrains Mono',monospace;
+  font-size: 12px;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+.grade-first { background: var(--green-bg); color: var(--green); }
+.grade-twoone { background: var(--blue-bg); color: var(--blue); }
+.grade-twotwo { background: var(--amber-bg); color: var(--amber); }
+
+/* ═══ API EXPLORER ═══ */
+.api-endpoint {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.api-endpoint:hover { border-color: var(--accent); background: var(--accent-light); }
+.api-endpoint.expanded { border-color: var(--accent); }
+.method-badge {
+  font-family: 'JetBrains Mono',monospace;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+  min-width: 52px;
+  text-align: center;
+}
+.method-get { background: var(--green-bg); color: var(--green); }
+.method-post { background: var(--blue-bg); color: var(--blue); }
+.method-put { background: var(--amber-bg); color: var(--amber); }
+.method-delete { background: var(--red-bg); color: var(--accent); }
+.api-path { font-family:'JetBrains Mono',monospace; font-size: 13px; color: var(--text); flex:1; }
+.api-desc { font-size: 12px; color: var(--text-muted); }
+.api-response {
+  background: var(--text);
+  color: #A8E6CF;
+  padding: 18px 20px;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  font-family: 'JetBrains Mono',monospace;
+  font-size: 12px;
+  line-height: 1.7;
+  margin-top: -9px;
+  margin-bottom: 8px;
+  max-height: 280px;
+  overflow-y: auto;
+  display: none;
+}
+.api-response.visible { display: block; }
+.json-key { color: #93C5FD; }
+.json-str { color: #A8E6CF; }
+.json-num { color: #FCD34D; }
+.json-bool { color: #C4B5FD; }
+
+/* ═══ ACTIVITY FEED ═══ */
+.activity-item {
+  display: flex;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid #f0ede8;
+}
+.activity-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+.dot-enrolment { background: var(--blue); }
+.dot-grade { background: var(--green); }
+.dot-alert { background: var(--amber); }
+.activity-text { font-size: 13px; color: var(--text-secondary); }
+.activity-text strong { color: var(--text); font-weight: 500; }
+.activity-time { font-size: 11px; color: var(--text-muted); margin-top: 3px; display: block; }
+
+/* ═══ TOAST ═══ */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--text);
+  color: #fff;
+  padding: 14px 22px;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow-lg);
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.35s cubic-bezier(0.22,1,0.36,1);
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast-icon { font-size: 18px; }
+
+/* ═══ LIVE INDICATOR ═══ */
+.live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--green);
+  background: var(--green-bg);
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+.live-badge::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  animation: livePulse 2s infinite;
+}
+@keyframes livePulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+/* ═══ RESPONSIVE ═══ */
+@media(max-width:900px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .main { padding: 20px; }
+  .kpi-grid { grid-template-columns: repeat(2,1fr); }
+  .charts-row { grid-template-columns: 1fr; }
+  .detail-grid { grid-template-columns: 1fr; }
+}
+
+/* ═══ ANIMATIONS ═══ */
+.fade-in { animation: fadeIn 0.5s ease both; }
+.fade-in-delay-1 { animation-delay: 0.08s; }
+.fade-in-delay-2 { animation-delay: 0.16s; }
+.fade-in-delay-3 { animation-delay: 0.24s; }
+.fade-in-delay-4 { animation-delay: 0.32s; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(12px);} to{opacity:1;transform:translateY(0);} }
+
+/* ═══ HIDDEN SECTIONS ═══ */
+.page-section { display: none; }
+.page-section.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ═══ SIDEBAR ═══ -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">Uni<span>Portal</span></div>
+      <div class="sidebar-sub">Lancaster University</div>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" onclick="showPage('dashboard')"><span class="nav-icon">◫</span> Dashboard</button>
+      <button class="nav-item" onclick="showPage('students')"><span class="nav-icon">👤</span> Students</button>
+      <button class="nav-item" onclick="showPage('courses')"><span class="nav-icon">📚</span> Courses</button>
+      <!-- API Explorer disabled -->
+      <!-- <button class="nav-item" onclick="showPage('api')"><span class="nav-icon">⚡</span> API Explorer</button> -->
+    </nav>
+    <div class="sidebar-footer">
+      Built with
+      <div class="sidebar-tech">
+        <span>.NET 8</span><span>Angular 16</span><span>EF Core</span><span>RxJS</span><span>SQL Server</span><span>Redis</span><span>Docker</span><span>xUnit</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══ MAIN CONTENT ═══ -->
+  <main class="main">
+
+    <!-- ══ DASHBOARD ══ -->
+    <div id="page-dashboard" class="page-section active">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb">Home <span>/ Dashboard</span></div>
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-desc">University-wide analytics overview</p>
+        </div>
+        <span class="live-badge">Live Data</span>
+      </div>
+
+      <div class="kpi-grid fade-in">
+        <div class="kpi">
+          <span class="kpi-icon">👤</span>
+          <div class="kpi-label">Total Students</div>
+          <div class="kpi-value" id="kpi-students">2,847</div>
+          <div class="kpi-change up">↑ 12% from last year</div>
+        </div>
+        <div class="kpi">
+          <span class="kpi-icon">📚</span>
+          <div class="kpi-label">Active Courses</div>
+          <div class="kpi-value">186</div>
+          <div class="kpi-change up">↑ 8 new this term</div>
+        </div>
+        <div class="kpi">
+          <span class="kpi-icon">📝</span>
+          <div class="kpi-label">Enrolments</div>
+          <div class="kpi-value">11,420</div>
+          <div class="kpi-sub">3.9 modules per student avg</div>
+        </div>
+        <div class="kpi">
+          <span class="kpi-icon">🎓</span>
+          <div class="kpi-label">Average Grade</div>
+          <div class="kpi-value">63.4%</div>
+          <div class="kpi-sub">Upper Second (2:1)</div>
+        </div>
+      </div>
+
+      <div class="charts-row">
+        <div class="card fade-in fade-in-delay-1">
+          <div class="card-header">
+            <span class="card-title">Grade Distribution by Department</span>
+            <span class="card-badge">2025-26</span>
+          </div>
+          <div class="card-body">
+            <div class="bar-chart" id="dept-chart"></div>
+          </div>
+        </div>
+        <div class="card fade-in fade-in-delay-2">
+          <div class="card-header">
+            <span class="card-title">Enrolment Status</span>
+            <span class="card-badge">Current</span>
+          </div>
+          <div class="card-body">
+            <div class="donut-wrap">
+              <svg class="donut-svg" viewBox="0 0 42 42">
+                <circle cx="21" cy="21" r="15.9" fill="transparent" stroke="#E2DDD5" stroke-width="4"/>
+                <circle cx="21" cy="21" r="15.9" fill="transparent" stroke="#16A34A" stroke-width="4" stroke-dasharray="72 28" stroke-dashoffset="25"/>
+                <circle cx="21" cy="21" r="15.9" fill="transparent" stroke="#2563EB" stroke-width="4" stroke-dasharray="14 86" stroke-dashoffset="53"/>
+                <circle cx="21" cy="21" r="15.9" fill="transparent" stroke="#D97706" stroke-width="4" stroke-dasharray="8 92" stroke-dashoffset="39"/>
+                <circle cx="21" cy="21" r="15.9" fill="transparent" stroke="#C8102E" stroke-width="4" stroke-dasharray="6 94" stroke-dashoffset="31"/>
+                <text x="21" y="22" text-anchor="middle" font-size="5" font-family="DM Serif Display" fill="#1A1714" dominant-baseline="middle">2,847</text>
+              </svg>
+              <div class="donut-legend">
+                <div class="legend-item"><span class="legend-dot" style="background:#16A34A"></span>Active<span class="legend-val">72%</span></div>
+                <div class="legend-item"><span class="legend-dot" style="background:#2563EB"></span>Graduated<span class="legend-val">14%</span></div>
+                <div class="legend-item"><span class="legend-dot" style="background:#D97706"></span>Suspended<span class="legend-val">8%</span></div>
+                <div class="legend-item"><span class="legend-dot" style="background:#C8102E"></span>Withdrawn<span class="legend-val">6%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card fade-in fade-in-delay-3">
+        <div class="card-header">
+          <span class="card-title">Recent Activity</span>
+          <span class="card-badge">Last 24h</span>
+        </div>
+        <div class="card-body" id="activity-feed"></div>
+      </div>
+    </div>
+
+    <!-- ══ STUDENTS ══ -->
+    <div id="page-students" class="page-section">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb">Home <span>/ Students</span></div>
+          <h1 class="page-title">Student Management</h1>
+          <p class="page-desc">View, search, and manage student records</p>
+        </div>
+        <button class="btn btn-primary" onclick="showToast('✨','Student creation form would open here')">+ Add Student</button>
+      </div>
+
+      <div class="card">
+        <div class="table-toolbar">
+          <div class="search-box">
+            <span>🔍</span>
+            <input type="text" placeholder="Search by name, ID, or department..." id="student-search" oninput="filterStudents()">
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-ghost btn-sm" onclick="showToast('📊','Exporting 2,847 student records...')">Export CSV</button>
+            <button class="btn btn-ghost btn-sm" onclick="filterStudents()">↻ Refresh</button>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th onclick="sortStudents('studentNumber')">Student No. ↕</th>
+              <th onclick="sortStudents('name')">Name ↕</th>
+              <th>Email</th>
+              <th onclick="sortStudents('department')">Department ↕</th>
+              <th>Year</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="student-tbody"></tbody>
+        </table>
+        <div class="table-footer">
+          <span id="table-info">Showing 1-20 of 2,847 students</span>
+          <div class="pagination" id="pagination"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ COURSES ══ -->
+    <div id="page-courses" class="page-section">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb">Home <span>/ Courses</span></div>
+          <h1 class="page-title">Course Management</h1>
+          <p class="page-desc">Active modules for Academic Year 2025-26</p>
+        </div>
+        <button class="btn btn-primary" onclick="showToast('📚','Course creation form would open here')">+ Add Course</button>
+      </div>
+      <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-bottom:24px;">
+        <div class="kpi"><div class="kpi-label">Total Modules</div><div class="kpi-value">186</div></div>
+        <div class="kpi"><div class="kpi-label">Avg Enrolment</div><div class="kpi-value">61.4</div></div>
+        <div class="kpi"><div class="kpi-label">Total Credits</div><div class="kpi-value">2,790</div></div>
+      </div>
+      <div class="card">
+        <div class="table-toolbar">
+          <div class="search-box"><span>🔍</span><input type="text" placeholder="Search courses..." id="course-search" oninput="filterCourses()"></div>
+        </div>
+        <table>
+          <thead><tr><th>Code</th><th>Title</th><th>Department</th><th>Credits</th><th>Capacity</th><th>Enrolled</th><th>Status</th></tr></thead>
+          <tbody id="course-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══ API EXPLORER ══ -->
+    <div id="page-api" class="page-section">
+      <div class="page-header">
+        <div>
+          <div class="breadcrumb">Home <span>/ API Explorer</span></div>
+          <h1 class="page-title">API Explorer</h1>
+          <p class="page-desc">Interactive REST API documentation — click any endpoint to see a live response</p>
+        </div>
+        <span class="live-badge">Swagger UI</span>
+      </div>
+      <div id="api-endpoints"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- STUDENT DETAIL MODAL -->
+<div class="modal-overlay" id="student-modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modal-title">Student Detail</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span class="toast-icon" id="toast-icon"></span><span id="toast-text"></span></div>
+
+<script>
+// ═══════════════════════════════════════
+// MOCK DATA — simulates .NET Core API
+// ═══════════════════════════════════════
+
+const departments = ['School of Computing','Physics','Mathematics','Engineering','Chemistry','Linguistics','Management','Psychology','Biology','Law'];
+const programmes = ['BSc Computer Science','MSci Physics','BSc Mathematics','BEng Mechanical Eng','BSc Chemistry','BA Linguistics','BSc Management','BSc Psychology','BSc Biology','LLB Law'];
+const firstNames = ['Alice','Ben','Charlotte','Daniel','Eleanor','Finn','Grace','Harry','Isabella','James','Katie','Liam','Mia','Noah','Olivia','Priya','Quinn','Ravi','Sophie','Thomas','Uma','Victor','Wendy','Xander','Yasmin','Zara','Aiden','Bella','Caleb','Diana','Ethan','Freya','George','Hannah','Imran','Julia','Kai','Luna','Marcus','Natasha'];
+const lastNames = ['Anderson','Brown','Campbell','Davies','Edwards','Fletcher','Green','Harris','Ibrahim','Jones','Khan','Lee','Mitchell','Nguyen','Okafor','Patel','Quinn','Roberts','Shah','Taylor','Usman','Vickers','Wilson','Xu','Young','Zhang'];
+const statuses = ['Active','Active','Active','Active','Active','Active','Active','Suspended','Graduated','Withdrawn'];
+
+const courses = [
+  {code:'SCC.361',title:'Artificial Intelligence',dept:'School of Computing',credits:15,cap:120,enrolled:98},
+  {code:'SCC.311',title:'Distributed Systems',dept:'School of Computing',credits:15,cap:80,enrolled:72},
+  {code:'SCC.203',title:'Software Design',dept:'School of Computing',credits:15,cap:150,enrolled:143},
+  {code:'SCC.110',title:'Programming Fundamentals',dept:'School of Computing',credits:15,cap:200,enrolled:187},
+  {code:'SCC.365',title:'Advanced Networking',dept:'School of Computing',credits:15,cap:60,enrolled:45},
+  {code:'PHYS.201',title:'Quantum Mechanics',dept:'Physics',credits:20,cap:60,enrolled:52},
+  {code:'PHYS.301',title:'Particle Physics',dept:'Physics',credits:15,cap:40,enrolled:38},
+  {code:'MATH.310',title:'Advanced Statistics',dept:'Mathematics',credits:15,cap:90,enrolled:78},
+  {code:'MATH.220',title:'Linear Algebra',dept:'Mathematics',credits:15,cap:110,enrolled:95},
+  {code:'ENGR.201',title:'Thermodynamics',dept:'Engineering',credits:20,cap:80,enrolled:71},
+  {code:'CHEM.210',title:'Organic Chemistry',dept:'Chemistry',credits:15,cap:70,enrolled:63},
+  {code:'LING.150',title:'Phonetics & Phonology',dept:'Linguistics',credits:15,cap:50,enrolled:42},
+  {code:'MGMT.301',title:'Strategic Management',dept:'Management',credits:15,cap:100,enrolled:89},
+  {code:'PSYC.250',title:'Cognitive Psychology',dept:'Psychology',credits:15,cap:90,enrolled:82},
+  {code:'BIOL.201',title:'Molecular Biology',dept:'Biology',credits:20,cap:75,enrolled:68},
+  {code:'LAW.200',title:'Contract Law',dept:'Law',credits:20,cap:85,enrolled:79},
+];
+
+function genStudents(n) {
+  const arr = [];
+  for (let i = 0; i < n; i++) {
+    const fn = firstNames[Math.floor(Math.random()*firstNames.length)];
+    const ln = lastNames[Math.floor(Math.random()*lastNames.length)];
+    const di = Math.floor(Math.random()*departments.length);
+    const yr = Math.floor(Math.random()*4)+1;
+    const st = statuses[Math.floor(Math.random()*statuses.length)];
+    arr.push({
+      id: i+1,
+      studentNumber: `LU26${String(100000+i).slice(-6)}`,
+      firstName: fn,
+      lastName: ln,
+      fullName: `${fn} ${ln}`,
+      email: `${fn.toLowerCase()}.${ln.toLowerCase()}${i}@lancaster.ac.uk`,
+      department: departments[di],
+      programme: programmes[di],
+      yearOfStudy: yr,
+      status: st,
+      enrolmentDate: `202${3+Math.floor(Math.random()*3)}-${String(Math.floor(Math.random()*12)+1).padStart(2,'0')}-${String(Math.floor(Math.random()*28)+1).padStart(2,'0')}`,
+      grades: [Math.floor(Math.random()*40)+45, Math.floor(Math.random()*40)+45, Math.floor(Math.random()*40)+45]
+    });
+  }
+  return arr;
+}
+
+const allStudents = genStudents(120);
+let filteredStudents = [...allStudents];
+let currentPage = 1;
+let sortField = 'name';
+let sortDesc = false;
+
+// ═══════════════════════════════════════
+// PAGE NAVIGATION
+// ═══════════════════════════════════════
+
+function showPage(page) {
+  document.querySelectorAll('.page-section').forEach(s => s.classList.remove('active'));
+  document.getElementById(`page-${page}`).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  if (page === 'students') renderStudents();
+  if (page === 'courses') renderCourses();
+  if (page === 'api') renderAPI();
+}
+
+// ═══════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════
+
+function renderDashboard() {
+  const depts = [
+    {name:'School of Computing', avg:67, count:512},
+    {name:'Physics', avg:64, count:198},
+    {name:'Mathematics', avg:62, count:234},
+    {name:'Engineering', avg:59, count:310},
+    {name:'Management', avg:61, count:289},
+    {name:'Psychology', avg:65, count:278},
+  ];
+  const chart = document.getElementById('dept-chart');
+  const classes = ['first','twoone','twoone','twotwo','twoone','twoone'];
+  chart.innerHTML = depts.map((d,i) => `
+    <div class="bar-row">
+      <span class="bar-label">${d.name}</span>
+      <div class="bar-track">
+        <div class="bar-fill ${classes[i]}" style="width:0%" data-width="${d.avg}%">${d.avg}%</div>
+      </div>
+      <span class="bar-val">${d.count}</span>
+    </div>
+  `).join('');
+  setTimeout(() => {
+    chart.querySelectorAll('.bar-fill').forEach(b => { b.style.width = b.dataset.width; });
+  }, 200);
+
+  const activities = [
+    {type:'enrolment',text:'<strong>Priya Patel</strong> enrolled in SCC.361 Artificial Intelligence',time:'2 minutes ago'},
+    {type:'grade',text:'<strong>Ben Harris</strong> received 74% (First) in MATH.310 Advanced Statistics',time:'18 minutes ago'},
+    {type:'alert',text:'<strong>3 students</strong> have overdue coursework in SCC.203 Software Design',time:'1 hour ago'},
+    {type:'enrolment',text:'<strong>Charlotte Wilson</strong> withdrew from PHYS.201 Quantum Mechanics',time:'2 hours ago'},
+    {type:'grade',text:'<strong>James Anderson</strong> received 62% (2:1) in ENGR.201 Thermodynamics',time:'3 hours ago'},
+    {type:'enrolment',text:'<strong>Zara Khan</strong> enrolled in LING.150 Phonetics & Phonology',time:'5 hours ago'},
+  ];
+  document.getElementById('activity-feed').innerHTML = activities.map(a => `
+    <div class="activity-item">
+      <div class="activity-dot dot-${a.type}"></div>
+      <div><div class="activity-text">${a.text}</div><span class="activity-time">${a.time}</span></div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════════════
+// STUDENTS TABLE
+// ═══════════════════════════════════════
+
+function renderStudents() {
+  const pageSize = 20;
+  const start = (currentPage-1)*pageSize;
+  const pageData = filteredStudents.slice(start, start+pageSize);
+  const totalPages = Math.ceil(filteredStudents.length/pageSize);
+
+  const badgeClass = s => ({Active:'badge-active',Suspended:'badge-suspended',Graduated:'badge-graduated',Withdrawn:'badge-withdrawn'}[s]||'');
+
+  document.getElementById('student-tbody').innerHTML = pageData.map(s => `
+    <tr>
+      <td class="mono">${s.studentNumber}</td>
+      <td class="name-cell">${s.fullName}</td>
+      <td style="font-size:12px;color:var(--text-secondary)">${s.email}</td>
+      <td>${s.department}</td>
+      <td style="text-align:center">${s.yearOfStudy}</td>
+      <td><span class="badge ${badgeClass(s.status)}">${s.status}</span></td>
+      <td>
+        <div class="actions">
+          <button class="action-btn" title="View" onclick="openStudentModal(${s.id})">👁</button>
+          <button class="action-btn" title="Progress" onclick="progressStudent(${s.id})">⬆</button>
+          <button class="action-btn danger" title="Suspend" onclick="suspendStudent(${s.id})">⏸</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+
+  document.getElementById('table-info').textContent = `Showing ${start+1}-${Math.min(start+pageSize,filteredStudents.length)} of ${filteredStudents.length} students`;
+
+  let pag = '';
+  pag += `<button class="page-btn" onclick="goPage(${currentPage-1})" ${currentPage===1?'disabled':''}>‹</button>`;
+  for (let p = 1; p <= Math.min(totalPages,5); p++) {
+    pag += `<button class="page-btn ${p===currentPage?'active':''}" onclick="goPage(${p})">${p}</button>`;
+  }
+  if (totalPages > 5) pag += `<button class="page-btn" disabled>…</button><button class="page-btn" onclick="goPage(${totalPages})">${totalPages}</button>`;
+  pag += `<button class="page-btn" onclick="goPage(${currentPage+1})" ${currentPage===totalPages?'disabled':''}>›</button>`;
+  document.getElementById('pagination').innerHTML = pag;
+}
+
+function filterStudents() {
+  const q = document.getElementById('student-search').value.toLowerCase();
+  filteredStudents = allStudents.filter(s =>
+    s.fullName.toLowerCase().includes(q) ||
+    s.studentNumber.toLowerCase().includes(q) ||
+    s.department.toLowerCase().includes(q) ||
+    s.email.toLowerCase().includes(q)
+  );
+  currentPage = 1;
+  renderStudents();
+}
+
+function sortStudents(field) {
+  if (sortField === field) { sortDesc = !sortDesc; } else { sortField = field; sortDesc = false; }
+  filteredStudents.sort((a,b) => {
+    let va, vb;
+    if (field === 'name') { va = a.lastName; vb = b.lastName; }
+    else if (field === 'studentNumber') { va = a.studentNumber; vb = b.studentNumber; }
+    else if (field === 'department') { va = a.department; vb = b.department; }
+    else { va = a[field]; vb = b[field]; }
+    if (va < vb) return sortDesc ? 1 : -1;
+    if (va > vb) return sortDesc ? -1 : 1;
+    return 0;
+  });
+  renderStudents();
+}
+
+function goPage(p) { if (p >= 1 && p <= Math.ceil(filteredStudents.length/20)) { currentPage = p; renderStudents(); } }
+
+function openStudentModal(id) {
+  const s = allStudents.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById('modal-title').textContent = s.fullName;
+
+  const classify = g => g >= 70 ? ['First','grade-first'] : g >= 60 ? ['2:1','grade-twoone'] : ['2:2','grade-twotwo'];
+  const mockEnrolments = courses.slice(0,3).map((c,i) => {
+    const g = s.grades[i];
+    const [cls,clsClass] = classify(g);
+    return `<div class="enrolment-row"><div><span class="course-code">${c.code}</span> ${c.title}</div><span class="grade-pill ${clsClass}">${g}% — ${cls}</span></div>`;
+  });
+
+  document.getElementById('modal-body').innerHTML = `
+    <div class="detail-grid">
+      <div class="detail-field"><label>Student Number</label><div class="value mono">${s.studentNumber}</div></div>
+      <div class="detail-field"><label>Status</label><div class="value"><span class="badge badge-${s.status.toLowerCase()}">${s.status}</span></div></div>
+      <div class="detail-field"><label>Email</label><div class="value" style="font-size:13px">${s.email}</div></div>
+      <div class="detail-field"><label>Department</label><div class="value">${s.department}</div></div>
+      <div class="detail-field"><label>Programme</label><div class="value">${s.programme}</div></div>
+      <div class="detail-field"><label>Year of Study</label><div class="value">${s.yearOfStudy}</div></div>
+      <div class="detail-field"><label>Enrolled</label><div class="value">${s.enrolmentDate}</div></div>
+      <div class="detail-field"><label>Avg Grade</label><div class="value">${(s.grades.reduce((a,b)=>a+b,0)/3).toFixed(1)}%</div></div>
+    </div>
+    <div class="detail-section">
+      <h3>Current Enrolments</h3>
+      ${mockEnrolments.join('')}
+    </div>
+  `;
+  document.getElementById('student-modal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('student-modal').classList.remove('open'); }
+function progressStudent(id) { const s = allStudents.find(x=>x.id===id); if(s&&s.yearOfStudy<4){s.yearOfStudy++;renderStudents();showToast('⬆',`${s.fullName} progressed to Year ${s.yearOfStudy}`);}else{showToast('⚠️','Cannot progress beyond Year 4');} }
+function suspendStudent(id) { const s = allStudents.find(x=>x.id===id); if(s&&s.status==='Active'){s.status='Suspended';renderStudents();showToast('⏸',`${s.fullName} has been suspended`);}else{showToast('⚠️','Only active students can be suspended');} }
+
+// ═══════════════════════════════════════
+// COURSES TABLE
+// ═══════════════════════════════════════
+
+function renderCourses() {
+  const q = document.getElementById('course-search')?.value?.toLowerCase() || '';
+  const filtered = courses.filter(c => c.code.toLowerCase().includes(q)||c.title.toLowerCase().includes(q)||c.dept.toLowerCase().includes(q));
+  document.getElementById('course-tbody').innerHTML = filtered.map(c => {
+    const pct = Math.round((c.enrolled/c.cap)*100);
+    return `<tr>
+      <td class="mono" style="font-weight:500;color:var(--accent)">${c.code}</td>
+      <td class="name-cell">${c.title}</td>
+      <td>${c.dept}</td>
+      <td style="text-align:center">${c.credits}</td>
+      <td style="text-align:center">${c.cap}</td>
+      <td style="text-align:center"><strong>${c.enrolled}</strong> <span style="color:var(--text-muted);font-size:11px">(${pct}%)</span></td>
+      <td><span class="badge ${pct>90?'badge-suspended':'badge-active'}">${pct>90?'Near Full':'Open'}</span></td>
+    </tr>`;
+  }).join('');
+}
+function filterCourses() { renderCourses(); }
+
+// ═══════════════════════════════════════
+// API EXPLORER
+// ═══════════════════════════════════════
+
+const apiEndpoints = [
+  {method:'GET',path:'/api/v1/students',desc:'Paginated student list with search & sort',
+    response:`{\n  "items": [\n    {\n      "id": 1,\n      "studentNumber": "LU26100001",\n      "firstName": "Alice",\n      "lastName": "Johnson",\n      "email": "alice.johnson@lancaster.ac.uk",\n      "status": "Active",\n      "department": "School of Computing",\n      "yearOfStudy": 2\n    }\n  ],\n  "totalCount": 2847,\n  "page": 1,\n  "pageSize": 20,\n  "totalPages": 143\n}`},
+  {method:'GET',path:'/api/v1/students/{id}',desc:'Student details with enrolments',
+    response:`{\n  "id": 1,\n  "studentNumber": "LU26100001",\n  "firstName": "Alice",\n  "lastName": "Johnson",\n  "fullName": "Alice Johnson",\n  "email": "alice.johnson@lancaster.ac.uk",\n  "status": "Active",\n  "programme": "BSc Computer Science",\n  "department": "School of Computing",\n  "yearOfStudy": 2,\n  "activeEnrolments": 4\n}`},
+  {method:'POST',path:'/api/v1/students',desc:'Create a new student',
+    response:`{\n  "id": 2848,\n  "studentNumber": "LU26102848",\n  "firstName": "New",\n  "lastName": "Student",\n  "status": "Active",\n  "yearOfStudy": 1\n}`},
+  {method:'PUT',path:'/api/v1/students/{id}',desc:'Update student contact details',
+    response:`// 204 No Content\n// Headers:\n//   X-Request-Id: a8f3b2c1\n//   X-Response-Time-Ms: 12`},
+  {method:'POST',path:'/api/v1/students/{id}/suspend',desc:'Suspend a student',
+    response:`// 204 No Content\n// Student status changed to Suspended`},
+  {method:'POST',path:'/api/v1/students/{id}/progress',desc:'Progress student to next year',
+    response:`// 204 No Content\n// Year of study incremented`},
+  {method:'DELETE',path:'/api/v1/students/{id}',desc:'Remove a student record',
+    response:`// 204 No Content\n// Cache invalidated for student:{id}`},
+  {method:'GET',path:'/api/v1/dashboard',desc:'Full analytics overview with department stats',
+    response:`{\n  "totalStudents": 2847,\n  "activeStudents": 2050,\n  "totalCourses": 186,\n  "activeCourses": 186,\n  "totalEnrolments": 11420,\n  "averageGrade": 63.4,\n  "departmentStats": [\n    {\n      "department": "School of Computing",\n      "studentCount": 512,\n      "courseCount": 28,\n      "averageGrade": 67.2\n    }\n  ]\n}`},
+  {method:'GET',path:'/api/v1/dashboard/departments',desc:'Department-level statistics',
+    response:`[\n  { "department": "School of Computing", "studentCount": 512, "courseCount": 28, "averageGrade": 67.2 },\n  { "department": "Physics", "studentCount": 198, "courseCount": 14, "averageGrade": 64.1 }\n]`},
+  {method:'GET',path:'/health',desc:'Health check endpoint',
+    response:`{\n  "status": "Healthy",\n  "checks": {\n    "database": "Healthy",\n    "cache": "Healthy"\n  },\n  "uptime": "14d 6h 23m",\n  "version": "1.0.0"\n}`},
+];
+
+function renderAPI() {
+  document.getElementById('api-endpoints').innerHTML = apiEndpoints.map((ep,i) => {
+    const methodClass = `method-${ep.method.toLowerCase()}`;
+    const colored = ep.response
+      .replace(/"([^"]+)":/g, '<span class="json-key">"$1"</span>:')
+      .replace(/: "([^"]+)"/g, ': <span class="json-str">"$1"</span>')
+      .replace(/: (\d+\.?\d*)/g, ': <span class="json-num">$1</span>')
+      .replace(/: (true|false)/g, ': <span class="json-bool">$1</span>');
+    return `
+      <div class="api-endpoint" onclick="toggleAPI(${i})" id="api-ep-${i}">
+        <span class="method-badge ${methodClass}">${ep.method}</span>
+        <span class="api-path">${ep.path}</span>
+        <span class="api-desc">${ep.desc}</span>
+      </div>
+      <pre class="api-response" id="api-res-${i}">${colored}</pre>
+    `;
+  }).join('');
+}
+
+function toggleAPI(i) {
+  const res = document.getElementById(`api-res-${i}`);
+  const ep = document.getElementById(`api-ep-${i}`);
+  const isOpen = res.classList.contains('visible');
+  document.querySelectorAll('.api-response').forEach(r => r.classList.remove('visible'));
+  document.querySelectorAll('.api-endpoint').forEach(e => e.classList.remove('expanded'));
+  if (!isOpen) { res.classList.add('visible'); ep.classList.add('expanded'); }
+}
+
+// ═══════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════
+
+function showToast(icon, msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-icon').textContent = icon;
+  document.getElementById('toast-text').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ═══════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════
+
+renderDashboard();
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>
